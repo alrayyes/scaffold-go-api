@@ -149,3 +149,6 @@ pre-push:
 
     - name: vale-styles-test
       run: ./scripts/test-sync-vale-styles.sh && shellcheck scripts/sync-vale-styles.sh scripts/test-sync-vale-styles.sh
+
+    - name: pages-artifact-test
+      run: ./scripts/test-pages-artifact.sh && shellcheck scripts/test-pages-artifact.sh
