@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.6](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.5...v0.5.6) (2026-11-30)
+
+
+### Bug Fixes
+
+* **prose:** refetch Vale styles when a pin changes ([#98](https://github.com/alrayyes/scaffold-go-api/issues/98)) ([f26e34a](https://github.com/alrayyes/scaffold-go-api/commit/f26e34a295ce01e2517cd00a0ea00568bee6ff67))
+
 ## [0.5.5](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.4...v0.5.5) (2026-11-30)
 
 
