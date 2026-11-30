@@ -143,3 +143,6 @@ pre-push:
     # The mechanics hook's own cases, and shellcheck over them.
     - name: test-mechanics-hook
       run: ./scripts/test-lint-mechanics.sh && shellcheck scripts/test-lint-mechanics.sh
+
+    - name: vale-pins-test
+      run: ./scripts/test-check-vale-pins.sh && shellcheck scripts/check-vale-pins.sh scripts/test-check-vale-pins.sh
