@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.5](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.4...v0.5.5) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ci:** pin the Vale style packages ([#95](https://github.com/alrayyes/scaffold-go-api/issues/95)) ([4c54f3d](https://github.com/alrayyes/scaffold-go-api/commit/4c54f3d9c515a7de1ff307dd648142b2f98d1812))
+
 ## [0.5.4](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.3...v0.5.4) (2026-10-31)
 
 
