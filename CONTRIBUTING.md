@@ -19,12 +19,11 @@ This file is for whoever changes this template. The
 - **[gitleaks](https://github.com/gitleaks/gitleaks)** needs nothing installed:
   the pre-commit and pre-push hooks scan for secrets with its pinned image, the
   one CI runs, under docker. A hit is a leaked credential: rotate it first.
-- **[Vale](https://vale.sh)** on your `PATH`, for the style tier of the
-  prose lint:
-
-  ```sh
-  go install github.com/errata-ai/vale/v3/cmd/vale@latest
-  ```
+- **[Vale](https://vale.sh)** needs nothing installed: `scripts/vale.sh` runs
+  it under docker from a
+  [container image](https://github.com/alrayyes/vale) that carries both style
+  packages. `.github/vale/Dockerfile` is the one place the image is pinned, and
+  Dependabot bumps it there.
 
   `ltex-cli-plus` needs nothing installed: the hook runs its pinned image with
   docker.

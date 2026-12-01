@@ -55,7 +55,7 @@ pre-commit:
       exclude:
         - "CHANGELOG.md"
         - ".claude/**"
-      run: ./scripts/sync-vale-styles.sh && vale {staged_files}
+      run: ./scripts/vale.sh {staged_files}
 
     # redocly lints the `apis` list in redocly.yaml and takes no staged list,
     # so it runs at pre-push and in CI.
@@ -147,12 +147,6 @@ pre-push:
     # The mechanics hook's own cases, and shellcheck over them.
     - name: test-mechanics-hook
       run: ./scripts/test-lint-mechanics.sh && ./scripts/hook-tool.sh shellcheck scripts/test-lint-mechanics.sh
-
-    - name: vale-pins-test
-      run: ./scripts/test-check-vale-pins.sh && shellcheck scripts/check-vale-pins.sh scripts/test-check-vale-pins.sh
-
-    - name: vale-styles-test
-      run: ./scripts/test-sync-vale-styles.sh && shellcheck scripts/sync-vale-styles.sh scripts/test-sync-vale-styles.sh
 
     - name: pages-artifact-test
       run: ./scripts/test-pages-artifact.sh && ./scripts/hook-tool.sh shellcheck scripts/test-pages-artifact.sh
