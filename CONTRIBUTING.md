@@ -26,8 +26,8 @@ This file is for whoever changes this template. The
   go install github.com/errata-ai/vale/v3/cmd/vale@latest
   ```
 
-  `ltex-cli-plus` needs nothing installed: the hook fetches and caches it
-  on first use.
+  `ltex-cli-plus` needs nothing installed: the hook runs its pinned image with
+  docker.
 
 One command installs the linters and the git hooks:
 
