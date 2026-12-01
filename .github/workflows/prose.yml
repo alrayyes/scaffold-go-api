@@ -17,10 +17,8 @@ on:
       - "**/*.md"
       - .vale.ini
       - scripts/lint-prose.sh
-      - scripts/check-vale-pins.sh
-      - scripts/test-check-vale-pins.sh
-      - scripts/sync-vale-styles.sh
-      - scripts/test-sync-vale-styles.sh
+      - scripts/vale.sh
+      - .github/vale/**
       - .ltex.json
       - scripts/lint-mechanics.sh
       - scripts/test-lint-mechanics.sh
@@ -35,10 +33,8 @@ on:
       - "**/*.md"
       - .vale.ini
       - scripts/lint-prose.sh
-      - scripts/check-vale-pins.sh
-      - scripts/test-check-vale-pins.sh
-      - scripts/sync-vale-styles.sh
-      - scripts/test-sync-vale-styles.sh
+      - scripts/vale.sh
+      - .github/vale/**
       - .ltex.json
       - scripts/lint-mechanics.sh
       - scripts/test-lint-mechanics.sh
@@ -57,12 +53,8 @@ concurrency:
   group: prose-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # Pinned like everything else. Vale's style packages are versioned
-  # separately and fetched by `vale sync`.
-  VALE_VERSION: v3.17.1
-  # ltex-cli-plus is pinned in .github/ltex/Dockerfile, and
-  # scripts/lint-mechanics.sh runs that image with docker.
+# ltex-cli-plus is pinned in .github/ltex/Dockerfile, and
+# scripts/lint-mechanics.sh runs that image with docker.
 
 jobs:
   # Mechanics: grammar, spelling, the phonetic article. These have a right
@@ -96,20 +88,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Check the Vale packages are pinned
-        run: ./scripts/test-check-vale-pins.sh && shellcheck scripts/check-vale-pins.sh scripts/test-check-vale-pins.sh
-
-      - name: Check the Vale styles follow the pins
-        run: ./scripts/test-sync-vale-styles.sh && shellcheck scripts/sync-vale-styles.sh scripts/test-sync-vale-styles.sh
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-
-      - name: Install Vale
-        env:
-          GOTOOLCHAIN: auto
-        run: go install github.com/errata-ai/vale/v3/cmd/vale@${{ env.VALE_VERSION }}
 
       - name: Vale
         # The same script the pre-push hook runs, so the two cannot check
