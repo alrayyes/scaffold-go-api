@@ -31,7 +31,7 @@ pre-commit:
 
     # The index only: what is about to be committed, never the working tree.
     - name: gitleaks
-      run: gitleaks git --staged --redact --no-banner
+      run: ./scripts/hook-tool.sh gitleaks git --staged --redact --no-banner
 
     # Prettier decides the layout, markdownlint then judges what Prettier
     # produced. The other order has markdownlint fixing something Prettier is
@@ -90,7 +90,7 @@ pre-push:
     # Whole history: a small repo scans it in a moment, so the hook and CI scan
     # the same thing and there is no range to get wrong (rules/secrets.md).
     - name: gitleaks
-      run: gitleaks git --redact --no-banner
+      run: ./scripts/hook-tool.sh gitleaks git --redact --no-banner
 
     - name: test
       run: scripts/go-docker.sh go test ./...
@@ -123,6 +123,11 @@ pre-push:
     # Grammar and spelling, from the pinned ltex-cli-plus image. It starts a
     # JVM, so it takes only the Markdown in the push, or all of it when
     # .ltex.json, the script or the image pin changed. CI checks everything.
+    - name: hook-tool-test
+      run: >-
+        ./scripts/test-hook-tool.sh &&
+        ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh
+
     - name: mechanics
       glob:
         - "*.md"
@@ -141,7 +146,7 @@ pre-push:
 
     # The mechanics hook's own cases, and shellcheck over them.
     - name: test-mechanics-hook
-      run: ./scripts/test-lint-mechanics.sh && shellcheck scripts/test-lint-mechanics.sh
+      run: ./scripts/test-lint-mechanics.sh && ./scripts/hook-tool.sh shellcheck scripts/test-lint-mechanics.sh
 
     - name: vale-pins-test
       run: ./scripts/test-check-vale-pins.sh && shellcheck scripts/check-vale-pins.sh scripts/test-check-vale-pins.sh
@@ -150,4 +155,4 @@ pre-push:
       run: ./scripts/test-sync-vale-styles.sh && shellcheck scripts/sync-vale-styles.sh scripts/test-sync-vale-styles.sh
 
     - name: pages-artifact-test
-      run: ./scripts/test-pages-artifact.sh && shellcheck scripts/test-pages-artifact.sh
+      run: ./scripts/test-pages-artifact.sh && ./scripts/hook-tool.sh shellcheck scripts/test-pages-artifact.sh
