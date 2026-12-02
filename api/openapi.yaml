@@ -13,7 +13,9 @@ info:
     example resource, so the whole chain — spec, handler, tests, hooks, CI —
     has something real to run before a project stamped from this template
     replaces the resource with its first real one.
-  version: 0.1.0
+  # x-release-please-start-version
+  version: 0.5.6
+  # x-release-please-end-version
   contact:
     name: scaffold-go-api
     url: https://github.com/alrayyes/scaffold-go-api

@@ -16,7 +16,7 @@
     "prepare": "lefthook install",
     "format:check": "prettier --check \"**/*.{md,yml,yaml}\"",
     "lint:md": "markdownlint-cli2",
-    "lint:api": "redocly lint",
+    "lint:api": "sh scripts/check-openapi-version.sh && redocly lint",
     "lint:prose": "./scripts/lint-prose.sh",
     "lint:mechanics": "./scripts/lint-mechanics.sh"
   }
