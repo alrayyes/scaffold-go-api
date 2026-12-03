@@ -32,9 +32,10 @@ jobs:
       # Scoped to branches and tags rather than every ref, matching
       # Ryankes.eu/main's ci.yml: GitHub keeps a permanent refs/pull/<n>/head
       # per pull request, which a rewritten history would still leave
-      # pointing at pre-rewrite commits. The image's entrypoint is gitleaks.
-      # safe.directory is set through the environment because the checkout is
-      # owned by the runner user, not the container's.
+      # pointing at pre-rewrite commits. HEAD, because a pull request is checked
+      # out as a detached merge commit that no branch or tag reaches. The image's
+      # entrypoint is gitleaks. safe.directory is set through the environment
+      # because the checkout is owned by the runner user, not the container's.
       - name: Scan history
         run: |
           docker run --rm \
@@ -42,4 +43,4 @@ jobs:
             --env GIT_CONFIG_COUNT=1 \
             --env GIT_CONFIG_KEY_0=safe.directory \
             --env GIT_CONFIG_VALUE_0=/repo \
-            gitleaks git --redact --no-banner --log-opts="--branches --tags" .
+            gitleaks git --redact --no-banner --log-opts="HEAD --branches --tags" .
