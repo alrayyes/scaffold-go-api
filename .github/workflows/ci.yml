@@ -41,6 +41,8 @@ jobs:
         run: gofmt -l . | (! grep .)
       - name: Check the Pages artifact name
         run: ./scripts/test-pages-artifact.sh && shellcheck scripts/test-pages-artifact.sh
+      - name: Check the secret scan reads a pull request's commits
+        run: ./scripts/test-secret-scan.sh && shellcheck scripts/test-secret-scan.sh
 
   test:
     runs-on: ubuntu-24.04
