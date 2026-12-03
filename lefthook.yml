@@ -90,7 +90,7 @@ pre-push:
     # Whole history: a small repo scans it in a moment, so the hook and CI scan
     # the same thing and there is no range to get wrong (rules/secrets.md).
     - name: gitleaks
-      run: ./scripts/hook-tool.sh gitleaks git --redact --no-banner
+      run: ./scripts/hook-tool.sh gitleaks git --redact --no-banner --log-opts="HEAD --branches --tags --diff-merges=remerge"
 
     - name: test
       run: scripts/go-docker.sh go test ./...
@@ -154,7 +154,7 @@ pre-push:
       run: ./scripts/test-lint-mechanics.sh && ./scripts/hook-tool.sh shellcheck scripts/test-lint-mechanics.sh
 
     - name: secret-scan-test
-      run: ./scripts/test-secret-scan.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan.sh
+      run: ./scripts/test-secret-scan.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
 
     - name: pages-artifact-test
       run: ./scripts/test-pages-artifact.sh && ./scripts/hook-tool.sh shellcheck scripts/test-pages-artifact.sh
