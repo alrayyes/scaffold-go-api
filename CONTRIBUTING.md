@@ -22,7 +22,7 @@ This file is for whoever changes this template. The
 - **[Vale](https://vale.sh)** needs nothing installed: `scripts/vale.sh` runs
   it under docker from a
   [container image](https://github.com/alrayyes/vale) that carries both style
-  packages. `.github/vale/Dockerfile` is the one place the image is pinned, and
+  packages. `docker/vale/Dockerfile` is the one place the image is pinned, and
   Dependabot bumps it there.
 
   `ltex-cli-plus` needs nothing installed: the hook runs its pinned image with
