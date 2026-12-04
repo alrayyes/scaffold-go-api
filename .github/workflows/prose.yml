@@ -18,14 +18,14 @@ on:
       - .vale.ini
       - scripts/lint-prose.sh
       - scripts/vale.sh
-      - .github/vale/**
+      - docker/vale/**
       - .ltex.json
       - scripts/lint-mechanics.sh
       - scripts/test-lint-mechanics.sh
       - styles/**
       - .github/workflows/prose.yml
-      - .github/ltex/**
-      - .github/shellcheck/**
+      - docker/ltex/**
+      - docker/shellcheck/**
       - scripts/hook-tool.sh
       - scripts/test-hook-tool.sh
       - scripts/fail-on-git-error.sh
@@ -35,14 +35,14 @@ on:
       - .vale.ini
       - scripts/lint-prose.sh
       - scripts/vale.sh
-      - .github/vale/**
+      - docker/vale/**
       - .ltex.json
       - scripts/lint-mechanics.sh
       - scripts/test-lint-mechanics.sh
       - styles/**
       - .github/workflows/prose.yml
-      - .github/ltex/**
-      - .github/shellcheck/**
+      - docker/ltex/**
+      - docker/shellcheck/**
       - scripts/hook-tool.sh
       - scripts/test-hook-tool.sh
       - scripts/fail-on-git-error.sh
@@ -55,7 +55,7 @@ concurrency:
   group: prose-${{ github.ref }}
   cancel-in-progress: true
 
-# ltex-cli-plus is pinned in .github/ltex/Dockerfile, and
+# ltex-cli-plus is pinned in docker/ltex/Dockerfile, and
 # scripts/lint-mechanics.sh runs that image with docker.
 
 jobs:
