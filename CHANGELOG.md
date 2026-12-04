@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.7](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.6...v0.5.7) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** keep tool image pins outside .github/ ([#123](https://github.com/alrayyes/scaffold-go-api/issues/123)) ([21b7708](https://github.com/alrayyes/scaffold-go-api/commit/21b7708849be6c128890e9c08aa554bdfaa88d2f))
+
 ## [0.5.6](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.5...v0.5.6) (2026-11-30)
 
 
