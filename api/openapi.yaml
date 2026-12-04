@@ -14,7 +14,7 @@ info:
     has something real to run before a project stamped from this template
     replaces the resource with its first real one.
   # x-release-please-start-version
-  version: 0.5.6
+  version: 0.5.7
   # x-release-please-end-version
   contact:
     name: scaffold-go-api
