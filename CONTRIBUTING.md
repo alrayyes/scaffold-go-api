@@ -7,7 +7,7 @@ This file is for whoever changes this template. The
 
 - **Go 1.25 or newer.**
 - **[bun](https://bun.sh)** for the tooling that isn't Go — commitlint,
-  Prettier, markdownlint, [Redocly](https://redocly.com/docs/cli), and the
+  Biome, markdownlint, [Redocly](https://redocly.com/docs/cli), and the
   [lefthook](https://lefthook.dev) that runs the git hooks. There's a
   `package.json`, but nothing here is JavaScript; it exists only so those
   tools resolve and stay pinned.
@@ -51,7 +51,7 @@ go test -coverprofile=coverage.out -coverpkg=./... ./... && go tool cover -func=
 golangci-lint run
 golangci-lint fmt          # the fixer; `run` stays the check
 
-bun run format:check       # prettier --check, add --write to fix
+bun run format:check       # biome format, add --write to fix
 bun run lint:md
 bun run lint:api           # redocly lint, bare — no path argument
 bun run lint:prose         # vale
