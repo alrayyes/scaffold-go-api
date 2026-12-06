@@ -21,7 +21,7 @@ first real resource and delete this paragraph.
 
 - **Go 1.25 or newer.**
 - **[bun](https://bun.sh)**, for the tooling that isn't Go — commitlint,
-  Prettier, markdownlint, [Redocly](https://redocly.com/docs/cli), and the
+  Biome, markdownlint, [Redocly](https://redocly.com/docs/cli), and the
   [lefthook](https://lefthook.dev) that runs the git hooks. There's a
   `package.json`, but nothing here is JavaScript; it exists only so those
   tools resolve and stay pinned.
