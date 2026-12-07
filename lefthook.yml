@@ -156,5 +156,8 @@ pre-push:
     - name: secret-scan-test
       run: ./scripts/test-secret-scan.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
 
+    - name: dependabot-auto-merge-test
+      run: ./scripts/test-dependabot-auto-merge.sh && ./scripts/hook-tool.sh shellcheck scripts/test-dependabot-auto-merge.sh
+
     - name: pages-artifact-test
       run: ./scripts/test-pages-artifact.sh && ./scripts/hook-tool.sh shellcheck scripts/test-pages-artifact.sh
