@@ -135,9 +135,12 @@ jobs:
           reports: site/reports/coverage/coverage.xml
           targetdir: site/reports/coverage
           reporttypes: Html_Light
+      - name: Link the coverage page back to the reports
+        run: scripts/link-coverage-back.sh site/reports/coverage/index.html
       - name: Check the coverage page
         run: |
           grep -q 'viewport' site/reports/coverage/index.html
+          grep -q 'href="../"' site/reports/coverage/index.html
           grep -qi 'line coverage' site/reports/coverage/index.html
       - name: Upload reports
         if: github.event_name == 'push'
