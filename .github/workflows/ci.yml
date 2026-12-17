@@ -43,6 +43,8 @@ jobs:
         run: ./scripts/test-dependabot-auto-merge.sh && shellcheck scripts/test-dependabot-auto-merge.sh
       - name: Check the Pages artifact name
         run: ./scripts/test-pages-artifact.sh && shellcheck scripts/test-pages-artifact.sh
+      - name: Check the coverage page is ReportGenerator's
+        run: ./scripts/test-coverage-report.sh && shellcheck scripts/test-coverage-report.sh
       - name: Check the secret scan reads a pull request's commits
         run: ./scripts/test-secret-scan.sh && shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
 
@@ -124,6 +126,19 @@ jobs:
           name: test-output
       - name: Assemble reports
         run: scripts/assemble-reports.sh site/reports
+      # The stock `go tool cover -html` page opens on one file with no total,
+      # a legend over its first line and no viewport tag. ReportGenerator
+      # builds a summary and a sortable table from the Cobertura file.
+      - name: Build the coverage page
+        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # 5.6.3
+        with:
+          reports: site/reports/coverage/coverage.xml
+          targetdir: site/reports/coverage
+          reporttypes: Html_Light
+      - name: Check the coverage page
+        run: |
+          grep -q 'viewport' site/reports/coverage/index.html
+          grep -qi 'line coverage' site/reports/coverage/index.html
       - name: Upload reports
         if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
