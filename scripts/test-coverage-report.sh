@@ -34,6 +34,22 @@ if ! scripts/link-coverage-back.sh "$fixture" || ! grep -q 'href="../"' "$fixtur
   echo "FAIL: scripts/link-coverage-back.sh did not add a link to ../"
   failed=1
 fi
+# A second run changes nothing: still exactly one link.
+if ! scripts/link-coverage-back.sh "$fixture" || [ "$(grep -c 'href="../"' "$fixture")" -ne 1 ]; then
+  echo "FAIL: scripts/link-coverage-back.sh is not safe to run twice"
+  failed=1
+fi
+# A page with no <body> tag is an error.
+printf '<p>no body tag</p>\n' >"$fixture"
+if scripts/link-coverage-back.sh "$fixture" 2>/dev/null; then
+  echo "FAIL: scripts/link-coverage-back.sh passed a page with no <body> tag"
+  failed=1
+fi
+# Alpine CI images have no perl.
+if [[ $(grep -v '^[[:space:]]*#' scripts/link-coverage-back.sh) == *perl* ]]; then
+  echo "FAIL: scripts/link-coverage-back.sh uses perl; Alpine images don't ship it"
+  failed=1
+fi
 if ! grep -q 'scripts/link-coverage-back.sh' "$workflow"; then
   echo "FAIL: $workflow: want a step that runs scripts/link-coverage-back.sh"
   failed=1
