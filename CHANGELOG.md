@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.8](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.7...v0.5.8) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** link the coverage page back to the reports page ([#141](https://github.com/alrayyes/scaffold-go-api/issues/141)) ([d251009](https://github.com/alrayyes/scaffold-go-api/commit/d251009edcccc5708a3d0f464947b5f3d51b39eb)), closes [#140](https://github.com/alrayyes/scaffold-go-api/issues/140)
+
 ## [0.5.7](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.6...v0.5.7) (2026-12-04)
 
 
