@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.9](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.8...v0.5.9) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** link the coverage page back with sed, not perl ([#144](https://github.com/alrayyes/scaffold-go-api/issues/144)) ([f73c719](https://github.com/alrayyes/scaffold-go-api/commit/f73c71901b72190fd08e0718ffed47a2fb710799)), closes [#143](https://github.com/alrayyes/scaffold-go-api/issues/143)
+
 ## [0.5.8](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.7...v0.5.8) (2026-12-17)
 
 
