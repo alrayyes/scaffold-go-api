@@ -4,7 +4,8 @@
 #
 #   reports/index.html
 #   reports/tests/unit.xml
-#   reports/coverage/{index.html,coverage.xml,coverage.out}
+#   reports/coverage/{coverage.xml,coverage.out}, plus the HTML page the
+#   ReportGenerator step in ci.yml writes beside them
 #
 # Needs junit.xml and coverage.out in the working directory, which the test
 # job writes. Runs on pull requests too, so a broken conversion fails before
@@ -19,7 +20,6 @@ mkdir -p "$out/tests" "$out/coverage"
 
 cp junit.xml "$out/tests/unit.xml"
 cp coverage.out "$out/coverage/coverage.out"
-go tool cover -html=coverage.out -o "$out/coverage/index.html"
 
 # Cobertura is the one coverage format every viewer reads; Go can't write it
 # natively. Pinned exactly. Invisible to Dependabot here, since it's

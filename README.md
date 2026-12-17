@@ -63,7 +63,8 @@ docs, in the same Pages deployment:
 
 - Tests:
   <https://apis.ryankes.eu/scaffold-go-api/reports/tests/unit.xml> (JUnit XML)
-- Coverage: <https://apis.ryankes.eu/scaffold-go-api/reports/coverage/> (HTML),
+- Coverage: <https://apis.ryankes.eu/scaffold-go-api/reports/coverage/> (HTML, built
+  by `ReportGenerator`: a summary and a sortable table),
   with `coverage.xml` (Cobertura) and `coverage.out` (Go profile) beside it
 
 A project generated from this template gets the same layout under its own
