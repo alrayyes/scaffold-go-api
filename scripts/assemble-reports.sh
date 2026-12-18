@@ -19,6 +19,7 @@ rm -rf "$out"
 mkdir -p "$out/tests" "$out/coverage"
 
 cp junit.xml "$out/tests/unit.xml"
+python3 "$(dirname "$0")/tests-index.py" "$out/tests"
 cp coverage.out "$out/coverage/coverage.out"
 
 # Cobertura is the one coverage format every viewer reads; Go can't write it
