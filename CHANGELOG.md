@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.9...v0.6.0) (2026-12-21)
+
+
+### Features
+
+* **api:** answer errors as problem details ([#153](https://github.com/alrayyes/scaffold-go-api/issues/153)) ([33c095a](https://github.com/alrayyes/scaffold-go-api/commit/33c095aaa2c56b1b2e6ef606b70b6845c8f58a37))
+
 ## [0.5.9](https://github.com/alrayyes/scaffold-go-api/compare/v0.5.8...v0.5.9) (2026-12-17)
 
 
