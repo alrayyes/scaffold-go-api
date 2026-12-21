@@ -9,19 +9,13 @@ type Widget struct {
 	Name string `json:"name"`
 }
 
-// Error is the body every documented error response carries. Matches
-// components.schemas.Error in api/openapi.yaml.
-type Error struct {
-	Error string `json:"error"`
-}
-
-func handleGetWidget(widgets map[string]Widget) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
+func handleGetWidget(widgets map[string]Widget) HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) error {
 		widget, ok := widgets[r.PathValue("id")]
 		if !ok {
-			writeJSON(w, http.StatusNotFound, Error{Error: "unknown widget"})
-			return
+			return newProblem(http.StatusNotFound, "unknown widget")
 		}
 		writeJSON(w, http.StatusOK, widget)
+		return nil
 	}
 }

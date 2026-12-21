@@ -8,11 +8,11 @@ import (
 // NewMux wires the handlers registered against api/openapi.yaml. widgets is
 // the whole of this scaffold's state — an in-memory map rather than a
 // database, because there's nothing here worth persisting yet.
-func NewMux(widgets map[string]Widget) *http.ServeMux {
+func NewMux(widgets map[string]Widget) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", handleHealth)
-	mux.HandleFunc("GET /widgets/{id}", handleGetWidget(widgets))
-	return mux
+	mux.Handle("GET /healthz", HandlerFunc(handleHealth))
+	mux.Handle("GET /widgets/{id}", handleGetWidget(widgets))
+	return problemRoutes(mux)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
