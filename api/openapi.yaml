@@ -13,6 +13,10 @@ info:
     example resource, so the whole chain — spec, handler, tests, hooks, CI —
     has something real to run before a project stamped from this template
     replaces the resource with its first real one.
+
+    Errors are RFC 9457 problem details, `application/problem+json`. Branch
+    on `type` and `status`, never on `detail`. A path or method this spec
+    doesn't describe answers a 404 or 405 problem too.
   # x-release-please-start-version
   version: 0.5.9
   # x-release-please-end-version
@@ -61,6 +65,8 @@ paths:
                 $ref: "#/components/schemas/Health"
               example:
                 status: ok
+        "500":
+          $ref: "#/components/responses/InternalError"
 
   /widgets/{id}:
     get:
@@ -86,11 +92,16 @@ paths:
         "404":
           description: No widget is registered under that id.
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/Problem"
               example:
-                error: unknown widget
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: unknown widget
+        "500":
+          $ref: "#/components/responses/InternalError"
 
 components:
   parameters:
@@ -105,6 +116,21 @@ components:
         type: string
         pattern: "^[a-z0-9][a-z0-9_-]*$"
         examples: [hammer]
+
+  responses:
+    InternalError:
+      description: |
+        Something failed that shouldn't have. The body carries no internals.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Internal Server Error
+            status: 500
+            detail: an unexpected error occurred
+            request_id: MFZWIZLTOQ2DKNRXHA4TAMBRGI
 
   schemas:
     Widget:
@@ -126,14 +152,32 @@ components:
           type: string
           const: ok
 
-    Error:
+    Problem:
+      description: An RFC 9457 problem detail.
       type: object
-      required: [error]
+      required: [type, title, status, detail]
       properties:
-        error:
+        type:
+          type: string
+          format: uri-reference
+          description: |
+            What kind of problem this is. `about:blank` means the status code
+            says all there is to say.
+          examples: ["about:blank"]
+        title:
+          type: string
+          examples: [Not Found]
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+          examples: [404]
+        detail:
+          type: string
+          description: What went wrong, in terms safe to show a caller.
+          examples: [unknown widget]
+        request_id:
           type: string
           description: |
-            What went wrong, in terms safe to show a caller. Nothing here
-            handles authentication or logs anything sensitive, so there's no
-            detail to hold back.
-          examples: [unknown widget]
+            Sent with a 500. The same id is on the server's log line, which
+            holds the cause.
