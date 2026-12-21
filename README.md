@@ -64,8 +64,8 @@ problem details, as `application/problem+json`:
 
 In a new handler, return a `*Problem` for a failure the contract expects and
 any other error for one it doesn't. `HandlerFunc` answers the second kind with a
-generic 500 and logs its cause once. A panic gets the same treatment. That 500
-carries a `request_id` which is also on the log line.
+generic 500 and logs its cause once. A panic gets the same treatment. Every 5xx
+problem carries a `request_id` which is also on the log line.
 
 `api/openapi.yaml` is the contract both endpoints are held to — read it
 first if you're replacing the example resource with a real one. A

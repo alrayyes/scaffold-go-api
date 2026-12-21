@@ -38,6 +38,7 @@ func serve(t *testing.T, h http.Handler, method, path string) (*httptest.Respons
 
 	var body scaffoldgoapi.Problem
 	require.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
+	require.Equal(t, "nosniff", rec.Header().Get("X-Content-Type-Options"))
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
 
 	return rec, body
@@ -62,6 +63,15 @@ func TestUnroutedRequestsAnswerProblems(t *testing.T) {
 		assert.Equal(t, http.StatusMethodNotAllowed, body.Status)
 		assert.Contains(t, rec.Header().Get("Allow"), http.MethodGet)
 	})
+}
+
+func TestUncleanPathIsStillRedirected(t *testing.T) {
+	rec := httptest.NewRecorder()
+
+	scaffoldgoapi.NewMux(nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "//healthz", nil))
+
+	assert.Equal(t, http.StatusTemporaryRedirect, rec.Code)
+	assert.Equal(t, "/healthz", rec.Header().Get("Location"))
 }
 
 func TestUnexpectedFailures(t *testing.T) {
@@ -115,10 +125,11 @@ func TestExpectedProblemIsNotLogged(t *testing.T) {
 
 func TestServerProblemIsLoggedWithItsCause(t *testing.T) {
 	logs := captureLogs(t)
+	returned := &scaffoldgoapi.Problem{
+		Type: "about:blank", Title: "Bad Gateway", Status: http.StatusBadGateway, Detail: "upstream failed",
+	}
 	handler := scaffoldgoapi.HandlerFunc(func(http.ResponseWriter, *http.Request) error {
-		return fmt.Errorf("%w: %w", errSecret, &scaffoldgoapi.Problem{
-			Type: "about:blank", Title: "Bad Gateway", Status: http.StatusBadGateway, Detail: "upstream failed",
-		})
+		return fmt.Errorf("%w: %w", errSecret, returned)
 	})
 
 	rec, body := serve(t, handler, http.MethodGet, "/")
@@ -127,6 +138,62 @@ func TestServerProblemIsLoggedWithItsCause(t *testing.T) {
 	assert.NotContains(t, rec.Body.String(), "db.internal")
 	assert.Equal(t, "upstream failed", body.Detail)
 	assert.Contains(t, logs.String(), errSecret.Error())
+	require.NotEmpty(t, body.RequestID)
+	assert.Contains(t, logs.String(), body.RequestID)
+	assert.Empty(t, returned.RequestID, "the caller's problem must not be changed")
+}
+
+func TestInformationalStatusDoesNotStartTheResponse(t *testing.T) {
+	captureLogs(t)
+
+	server := httptest.NewServer(scaffoldgoapi.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) error {
+		w.WriteHeader(http.StatusEarlyHints)
+
+		return errSecret
+	}))
+	defer server.Close()
+
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL, nil)
+	require.NoError(t, err)
+	resp, err := server.Client().Do(req)
+	require.NoError(t, err)
+
+	defer func() { _ = resp.Body.Close() }()
+
+	assert.Equal(t, http.StatusInternalServerError, resp.StatusCode)
+	assert.Equal(t, "application/problem+json", resp.Header.Get("Content-Type"))
+}
+
+func TestFailureAfterAFlushAbortsTheResponse(t *testing.T) {
+	flushes := map[string]func(http.ResponseWriter){
+		"through http.Flusher": func(w http.ResponseWriter) {
+			if flusher, ok := w.(http.Flusher); ok {
+				flusher.Flush()
+			}
+		},
+		"through http.ResponseController": func(w http.ResponseWriter) {
+			_ = http.NewResponseController(w).Flush()
+		},
+	}
+
+	for name, flush := range flushes {
+		t.Run(name, func(t *testing.T) {
+			captureLogs(t)
+
+			handler := scaffoldgoapi.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) error {
+				flush(w)
+
+				return errSecret
+			})
+			rec := httptest.NewRecorder()
+
+			assert.PanicsWithValue(t, http.ErrAbortHandler, func() {
+				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+			})
+			assert.True(t, rec.Flushed)
+			assert.Empty(t, rec.Body.String())
+		})
+	}
 }
 
 func TestFailureAfterTheResponseStartedAbortsIt(t *testing.T) {

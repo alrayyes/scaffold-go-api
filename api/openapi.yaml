@@ -179,5 +179,5 @@ components:
         request_id:
           type: string
           description: |
-            Sent with a 500. The same id is on the server's log line, which
-            holds the cause.
+            Sent with every 5xx problem. The same id is on the server's log
+            line, which holds the cause.

@@ -31,6 +31,7 @@ func newProblem(status int, detail string) *Problem {
 
 func writeProblem(w http.ResponseWriter, p *Problem) {
 	w.Header().Set("Content-Type", "application/problem+json")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(p.Status)
 	_ = json.NewEncoder(w).Encode(p)
 }
@@ -67,7 +68,10 @@ func fail(w *trackingWriter, r *http.Request, err error, attrs ...slog.Attr) {
 	problem, expected := errors.AsType[*Problem](err)
 	if !expected {
 		problem = newProblem(http.StatusInternalServerError, "an unexpected error occurred")
-		problem.RequestID = rand.Text()
+	}
+
+	if problem.Status >= http.StatusInternalServerError {
+		problem = withRequestID(problem)
 	}
 
 	if problem.Status >= http.StatusInternalServerError || w.started {
@@ -90,6 +94,19 @@ func fail(w *trackingWriter, r *http.Request, err error, attrs ...slog.Attr) {
 	writeProblem(w, problem)
 }
 
+// withRequestID gives p an id to find its log line by. It copies, because the
+// handler may hand out the same *Problem to every request.
+func withRequestID(p *Problem) *Problem {
+	if p.RequestID != "" {
+		return p
+	}
+
+	identified := *p
+	identified.RequestID = rand.Text()
+
+	return &identified
+}
+
 // trackingWriter records whether a response has started.
 type trackingWriter struct {
 	http.ResponseWriter
@@ -98,7 +115,10 @@ type trackingWriter struct {
 }
 
 func (w *trackingWriter) WriteHeader(status int) {
-	w.started = true
+	// A 1xx is only a heads-up, apart from 101, which hands the connection over.
+	if status >= http.StatusOK || status == http.StatusSwitchingProtocols {
+		w.started = true
+	}
 	w.ResponseWriter.WriteHeader(status)
 }
 
@@ -107,6 +127,20 @@ func (w *trackingWriter) Write(b []byte) (int, error) {
 
 	return w.ResponseWriter.Write(b) //nolint:wrapcheck // a pass-through writer keeps the error as it is
 }
+
+// FlushError sends what's buffered, which starts the response. It's what
+// http.ResponseController calls.
+func (w *trackingWriter) FlushError() error {
+	err := http.NewResponseController(w.ResponseWriter).Flush()
+	if !errors.Is(err, http.ErrNotSupported) {
+		w.started = true
+	}
+
+	return err //nolint:wrapcheck // a pass-through writer keeps the error as it is
+}
+
+// Flush keeps streaming handlers, which assert http.Flusher, working.
+func (w *trackingWriter) Flush() { _ = w.FlushError() }
 
 // Unwrap lets http.ResponseController reach the underlying writer.
 func (w *trackingWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
