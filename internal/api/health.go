@@ -10,6 +10,7 @@ type Health struct {
 
 // handleHealth ignores the request and answers 200 unconditionally — see the
 // operation description in api/openapi.yaml for why.
-func handleHealth(w http.ResponseWriter, _ *http.Request) {
+func handleHealth(w http.ResponseWriter, _ *http.Request) error {
 	writeJSON(w, http.StatusOK, Health{Status: "ok"})
+	return nil
 }

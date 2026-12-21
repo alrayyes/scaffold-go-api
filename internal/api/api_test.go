@@ -43,16 +43,12 @@ func TestGetWidget(t *testing.T) {
 		require.Equal(t, scaffoldgoapi.Widget{ID: "hammer", Name: "Claw hammer"}, body)
 	})
 
-	t.Run("unknown id returns 404 with an error body", func(t *testing.T) {
-		rec := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/widgets/nope", nil)
-
-		mux.ServeHTTP(rec, req)
+	t.Run("unknown id returns a 404 problem", func(t *testing.T) {
+		rec, body := serve(t, mux, http.MethodGet, "/widgets/nope")
 
 		require.Equal(t, http.StatusNotFound, rec.Code)
-
-		var body scaffoldgoapi.Error
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-		require.Equal(t, "unknown widget", body.Error)
+		require.Equal(t, scaffoldgoapi.Problem{
+			Type: "about:blank", Title: "Not Found", Status: http.StatusNotFound, Detail: "unknown widget",
+		}, body)
 	})
 }

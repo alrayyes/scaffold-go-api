@@ -50,6 +50,23 @@ curl localhost:8080/healthz
 curl localhost:8080/widgets/hammer
 ```
 
+Errors answer with [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)
+problem details, as `application/problem+json`:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "unknown widget"
+}
+```
+
+In a new handler, return a `*Problem` for a failure the contract expects and
+any other error for one it doesn't. `HandlerFunc` answers the second kind with a
+generic 500 and logs its cause once. A panic gets the same treatment. That 500
+carries a `request_id` which is also on the log line.
+
 `api/openapi.yaml` is the contract both endpoints are held to — read it
 first if you're replacing the example resource with a real one. A
 Scalar docs page renders that same spec and publishes to
