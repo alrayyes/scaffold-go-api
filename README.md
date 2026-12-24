@@ -8,9 +8,9 @@
 A GitHub template for a Go backend API. Run `gh repo create
 my-real-project --template alrayyes/scaffold-go-api` and you get a
 project with the conventions already wired in — pinned tooling, a
-spec-first OpenAPI layout, prose linting, secret scanning, and release
-automation — rather than a blank directory and a checklist to work
-through by hand.
+spec-first OpenAPI layout, a dead-code report, prose linting, secret
+scanning, and release automation — rather than a blank directory and a
+checklist to work through by hand.
 
 It isn't a product on its own. The one endpoint it ships,
 `GET /widgets/{id}`, exists so the whole chain — spec, handler, tests,
