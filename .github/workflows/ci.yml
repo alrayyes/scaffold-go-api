@@ -39,6 +39,12 @@ jobs:
         # golangci-lint's formatter reports rather than rewrites here; this
         # is the check that a file was committed unformatted.
         run: gofmt -l . | (! grep .)
+      # Report only: it lists functions no main can reach that .deadcode-allow
+      # doesn't, and fails only when the run itself breaks.
+      - name: deadcode (report only)
+        run: ./scripts/deadcode.sh
+      - name: Check the deadcode report
+        run: ./scripts/test-deadcode.sh && shellcheck scripts/deadcode.sh scripts/test-deadcode.sh
       - name: Check how Dependabot merges are armed
         run: ./scripts/test-dependabot-auto-merge.sh && shellcheck scripts/test-dependabot-auto-merge.sh
       - name: Check the Pages artifact name

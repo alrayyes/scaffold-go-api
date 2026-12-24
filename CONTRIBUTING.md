@@ -50,6 +50,7 @@ go test ./...
 go test -coverprofile=coverage.out -coverpkg=./... ./... && go tool cover -func=coverage.out
 golangci-lint run
 golangci-lint fmt          # the fixer; `run` stays the check
+./scripts/deadcode.sh      # functions no main reaches, report only
 
 bun run format:check       # biome format, add --write to fix
 bun run lint:md
@@ -71,6 +72,20 @@ server keeps everything in `internal/` and its commands in `cmd/`", since
 there's nothing here worth exporting. No finer `internal/domain`/
 `internal/adapter` split on top of that: that shape earns its keep the day a
 second resource needs it, not on day one of a template nobody's used yet.
+
+## Dead code
+
+The `unused` linter skips exported names, so an exported function that only a
+test calls passes it.
+[`deadcode`](https://pkg.go.dev/golang.org/x/tools/cmd/deadcode) covers that.
+`scripts/deadcode.sh` lists the functions no `main` can reach, leaving out
+those in `.deadcode-allow`. It runs in CI only and never fails on a finding.
+It does fail when the run breaks. To run it in the pinned Go image, use
+`scripts/go-docker.sh scripts/deadcode.sh`.
+
+`.deadcode-allow` holds one `<package> <function>` per line, sorted with
+`LC_ALL=C sort`. It's empty today. A project with older findings lists them
+there.
 
 ## The contract
 
