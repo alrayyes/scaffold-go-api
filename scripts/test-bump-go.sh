@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Cases for bump-go.sh. curl and docker are stubs on PATH.
+set -euo pipefail
+script=$(cd "$(dirname "$0")" && pwd)/bump-go.sh
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+old=sha256:$(printf 'a%.0s' {1..64})
+new=sha256:$(printf 'b%.0s' {1..64})
+
+mkdir "$tmp/bin"
+cat >"$tmp/bin/curl" <<'STUB'
+#!/bin/sh
+echo '[{"version":"go1.27.5","stable":true},{"version":"go1.26.12","stable":true}]'
+STUB
+printf '#!/bin/sh\necho %s\n' "$new" >"$tmp/bin/docker"
+chmod +x "$tmp/bin/"*
+
+repo() { # go.mod version
+	rm -rf "$tmp/repo"
+	mkdir -p "$tmp/repo/scripts"
+	cd "$tmp/repo"
+	git init -q
+	printf 'module x\n\ngo %s\n' "$1" >go.mod
+	printf '  golang:%s-bookworm@%s \\\n' "$1" "$old" >scripts/go-docker.sh
+	printf 'FROM golang:1.27.0-bookworm@%s AS build\n' "$old" >Dockerfile
+	git add -A
+}
+
+fail() {
+	echo "FAIL: $*" >&2
+	exit 1
+}
+
+repo 1.26.0
+out=$(PATH="$tmp/bin:$PATH" "$script")
+[ "$out" = 1.26.12 ] || fail "printed '$out', want 1.26.12"
+grep -qx 'go 1.26.12' go.mod || fail "go.mod not bumped"
+grep -q "golang:1.26.12-bookworm@$new" scripts/go-docker.sh || fail "image pin not moved"
+grep -q "golang:1.27.0-bookworm@$old" Dockerfile || fail "another minor was touched"
+
+repo 1.26.12
+out=$(PATH="$tmp/bin:$PATH" "$script")
+[ -z "$out" ] || fail "current release printed '$out'"
+git diff --quiet || fail "current release changed files"
+
+repo 1.24.3
+if PATH="$tmp/bin:$PATH" "$script" 2>/dev/null; then
+	fail "an unsupported minor passed silently"
+fi
+
+echo "bump-go: ok"

@@ -166,5 +166,8 @@ pre-push:
     - name: coverage-report-test
       run: ./scripts/test-coverage-report.sh && ./scripts/hook-tool.sh shellcheck scripts/test-coverage-report.sh
 
+    - name: bump-go-test
+      run: ./scripts/test-bump-go.sh && ./scripts/hook-tool.sh shellcheck scripts/bump-go.sh scripts/test-bump-go.sh
+
     - name: pages-artifact-test
       run: ./scripts/test-pages-artifact.sh && ./scripts/hook-tool.sh shellcheck scripts/test-pages-artifact.sh
