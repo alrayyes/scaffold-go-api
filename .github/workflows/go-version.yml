@@ -21,9 +21,8 @@ jobs:
       # RELEASE_TOKEN, not GITHUB_TOKEN: a pull request opened with the latter
       # has its CI held for approval.
       # The persisted credential is what `git push` below uses.
-      # zizmor: ignore[artipacked]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
+        with: # zizmor: ignore[artipacked]
           token: ${{ secrets.RELEASE_TOKEN }}
       - id: bump
         # Two lines, so a failing script fails the step.
@@ -39,7 +38,7 @@ jobs:
           branch="ci/go-$VERSION"
           # The pull request, not the branch: a run that pushed and then
           # failed to open one has to be able to try again.
-          if [ -n "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
+          if [ -n "$(gh pr list --head "$branch" --state all --json number --jq '.[].number')" ]; then
             echo "$branch already has a pull request"
             exit 0
           fi
