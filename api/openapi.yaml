@@ -18,7 +18,7 @@ info:
     on `type` and `status`, never on `detail`. A path or method this spec
     doesn't describe answers a 404 or 405 problem too.
   # x-release-please-start-version
-  version: 0.6.0
+  version: 0.6.1
   # x-release-please-end-version
   contact:
     name: scaffold-go-api
