@@ -38,6 +38,13 @@ grep -qx 'go 1.26.12' go.mod || fail "go.mod not bumped"
 grep -q "golang:1.26.12-bookworm@$new" scripts/go-docker.sh || fail "image pin not moved"
 grep -q "golang:1.27.0-bookworm@$old" Dockerfile || fail "another minor was touched"
 
+repo 1.26.0
+printf 'x golang:1.26.6-alpine@%s\ny golang:1.26-bookworm@%s\n' "$old" "$old" >compose.yml
+git add -A
+PATH="$tmp/bin:$PATH" "$script" >/dev/null
+grep -q "golang:1.26.12-alpine@$new" compose.yml || fail "a pin on another patch of the minor was left behind"
+grep -q "golang:1.26-bookworm@$old" compose.yml || fail "a minor-only tag was touched"
+
 repo 1.26.12
 out=$(PATH="$tmp/bin:$PATH" "$script")
 [ -z "$out" ] || fail "current release printed '$out'"

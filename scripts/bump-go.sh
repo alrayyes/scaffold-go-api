@@ -20,11 +20,14 @@ latest=${latest#go}
 
 sed -i "s/^go $current\$/go $latest/" go.mod
 
-pin="golang:${current//./\\.}-([a-z0-9.]+)@sha256:[0-9a-f]{64}"
+# Any patch of the minor: images often run ahead of go.mod. The latest one
+# already on the new release is left as it is.
+pin="golang:${minor//./\\.}\\.[0-9]+-([a-z0-9.]+)@sha256:[0-9a-f]{64}"
 # No pin at all is fine: grep's exit 1 isn't a failure here.
 { git grep -lE "$pin" -- ':!scripts/test-*' || [ $? = 1 ]; } | while read -r file; do
 	grep -oE "$pin" "$file" | sort -u | while read -r ref; do
 		tag=${ref%@*}
+		[[ $tag != "golang:$latest-"* ]] || continue
 		image="golang:$latest-${tag#*-}"
 		digest=$(docker buildx imagetools inspect "$image" --format '{{.Manifest.Digest}}')
 		sed -i "s|$ref|$image@$digest|g" "$file"
