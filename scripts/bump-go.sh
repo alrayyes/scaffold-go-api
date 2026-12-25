@@ -30,7 +30,7 @@ files=(. ':!*.md' ':!openspec' ':!scripts/test-*' ':!scripts/check-image-pins.sh
 # No match is fine: grep's exit 1 isn't a failure here.
 matching() { git grep -lE "$1" -- "${files[@]}" || [ $? = 1 ]; }
 
-pin="$tag(-[a-z0-9.]+)?@sha256:[0-9a-f]{64}"
+pin="$tag(-[a-z0-9.-]+)?@sha256:[0-9a-f]{64}"
 matching "$pin" | while read -r file; do
 	grep -oE "$pin" "$file" | sort -u | while read -r ref; do
 		name=${ref%@*}
