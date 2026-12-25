@@ -45,6 +45,22 @@ PATH="$tmp/bin:$PATH" "$script" >/dev/null
 grep -q "golang:1.26.12-alpine@$new" compose.yml || fail "a pin on another patch of the minor was left behind"
 grep -q "golang:1.26-bookworm@$old" compose.yml || fail "a minor-only tag was touched"
 
+repo 1.26.0
+mkdir -p .github/workflows
+printf 'FROM golang:1.26.12-alpine@%s\n' "$old" >a.Dockerfile
+printf 'x golang:1.26.6-alpine@%s\n' "$old" >compose.yml
+printf 'FROM golang:1.26.4@%s\n' "$old" >b.Dockerfile
+printf 'run: docker run golang:1.26.4 true\n' >lefthook.yml
+printf '  go-version: "1.26.4"\n' >.github/workflows/ci.yml
+printf 'built with golang:1.26.4\n' >CHANGELOG.md
+git add -A
+PATH="$tmp/bin:$PATH" "$script" >/dev/null
+grep -q "@$new" a.Dockerfile || fail "a rebuilt tag kept its old digest"
+grep -q "golang:1.26.12@$new" b.Dockerfile || fail "a pin with no variant was left behind"
+grep -q 'golang:1.26.12 true' lefthook.yml || fail "a tag with no digest was left behind"
+grep -q 'go-version: "1.26.12"' .github/workflows/ci.yml || fail "a literal go-version was left behind"
+grep -q 'golang:1.26.4' CHANGELOG.md || fail "prose was rewritten"
+
 repo 1.26.12
 out=$(PATH="$tmp/bin:$PATH" "$script")
 [ -z "$out" ] || fail "current release printed '$out'"
