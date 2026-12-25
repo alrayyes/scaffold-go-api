@@ -24,6 +24,10 @@ This file is for whoever changes this template. The
   [container image](https://github.com/alrayyes/vale) that carries both style
   packages. `docker/vale/Dockerfile` is the one place the image is pinned, and
   Dependabot bumps it there.
+- **Go patch releases** arrive as a pull request from
+  `.github/workflows/go-version.yml`, which runs `scripts/bump-go.sh` daily. It
+  needs the `RELEASE_TOKEN` secret, so CI runs on that pull request. A new minor
+  is moved by hand.
 
   `ltex-cli-plus` needs nothing installed: the hook runs its pinned image with
   docker.
