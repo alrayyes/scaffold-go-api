@@ -43,6 +43,17 @@ out=$(PATH="$tmp/bin:$PATH" "$script")
 [ -z "$out" ] || fail "current release printed '$out'"
 git diff --quiet || fail "current release changed files"
 
+repo 1.26.0
+rm scripts/go-docker.sh
+git add -A
+out=$(PATH="$tmp/bin:$PATH" "$script") || fail "a repo with no image pin failed"
+[ "$out" = 1.26.12 ] || fail "no image pin: printed '$out'"
+
+# The step has to fail when the script does: `echo "v=$(script)"` would not.
+if grep -qE 'echo .*\$\(\./scripts/bump-go\.sh\)' "$(dirname "$script")/../.github/workflows/go-version.yml"; then
+	fail "the workflow swallows the script's exit status"
+fi
+
 repo 1.24.3
 if PATH="$tmp/bin:$PATH" "$script" 2>/dev/null; then
 	fail "an unsupported minor passed silently"

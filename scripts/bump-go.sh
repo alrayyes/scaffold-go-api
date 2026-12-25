@@ -21,7 +21,8 @@ latest=${latest#go}
 sed -i "s/^go $current\$/go $latest/" go.mod
 
 pin="golang:${current//./\\.}-([a-z0-9.]+)@sha256:[0-9a-f]{64}"
-git grep -lE "$pin" -- ':!scripts/test-*' | while read -r file; do
+# No pin at all is fine: grep's exit 1 isn't a failure here.
+{ git grep -lE "$pin" -- ':!scripts/test-*' || [ $? = 1 ]; } | while read -r file; do
 	grep -oE "$pin" "$file" | sort -u | while read -r ref; do
 		tag=${ref%@*}
 		image="golang:$latest-${tag#*-}"

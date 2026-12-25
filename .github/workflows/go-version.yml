@@ -20,11 +20,16 @@ jobs:
     steps:
       # RELEASE_TOKEN, not GITHUB_TOKEN: a pull request opened with the latter
       # has its CI held for approval.
+      # The persisted credential is what `git push` below uses.
+      # zizmor: ignore[artipacked]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.RELEASE_TOKEN }}
       - id: bump
-        run: echo "version=$(./scripts/bump-go.sh)" >>"$GITHUB_OUTPUT"
+        # Two lines, so a failing script fails the step.
+        run: |
+          version=$(./scripts/bump-go.sh)
+          echo "version=$version" >>"$GITHUB_OUTPUT"
       - name: open the pull request
         if: steps.bump.outputs.version != ''
         env:
@@ -32,15 +37,17 @@ jobs:
           VERSION: ${{ steps.bump.outputs.version }}
         run: |
           branch="ci/go-$VERSION"
-          if [ -n "$(git ls-remote --heads origin "$branch")" ]; then
-            echo "$branch already exists"
+          # The pull request, not the branch: a run that pushed and then
+          # failed to open one has to be able to try again.
+          if [ -n "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]; then
+            echo "$branch already has a pull request"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git commit -am "fix(deps): build with go $VERSION"
-          git push origin "$branch"
+          git push --force origin "$branch"
           gh pr create --head "$branch" --label dependencies \
             --title "fix(deps): build with go $VERSION" \
             --body "A newer Go patch release is out. Moves go.mod and the golang image pins on the same release."

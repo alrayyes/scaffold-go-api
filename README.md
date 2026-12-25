@@ -108,6 +108,11 @@ docker run --rm -p 8080:8080 \
 curl localhost:8080/healthz
 ```
 
+## Go patch releases
+
+A daily job opens a pull request when a Go patch release ships. It needs the
+`RELEASE_TOKEN` secret.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the toolchain, the hooks, and
