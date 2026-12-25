@@ -20,15 +20,31 @@ latest=${latest#go}
 
 sed -i "s/^go $current\$/go $latest/" go.mod
 
-pin="golang:${current//./\\.}-([a-z0-9.]+)@sha256:[0-9a-f]{64}"
-# No pin at all is fine: grep's exit 1 isn't a failure here.
-{ git grep -lE "$pin" -- ':!scripts/test-*' || [ $? = 1 ]; } | while read -r file; do
+# Any patch of the minor: images often run ahead of go.mod. A tag already on
+# the new release is resolved again too, so no two pins of it differ.
+tag="golang:${minor//./\\.}\\.[0-9]+"
+literal="go-version: *[\"']?${minor//./\\.}\\.[0-9]+"
+# The files check-image-pins.sh reads, so not prose, and not its own examples.
+files=(. ':!*.md' ':!openspec' ':!scripts/test-*' ':!scripts/check-image-pins.sh')
+
+# No match is fine: grep's exit 1 isn't a failure here.
+matching() { git grep -lE "$1" -- "${files[@]}" || [ $? = 1 ]; }
+
+pin="$tag(-[a-z0-9.-]+)?@sha256:[0-9a-f]{64}"
+matching "$pin" | while read -r file; do
 	grep -oE "$pin" "$file" | sort -u | while read -r ref; do
-		tag=${ref%@*}
-		image="golang:$latest-${tag#*-}"
+		name=${ref%@*}
+		variant=${name#golang:}
+		variant=${variant#"${variant%%-*}"}
+		image="golang:$latest$variant"
 		digest=$(docker buildx imagetools inspect "$image" --format '{{.Manifest.Digest}}')
 		sed -i "s|$ref|$image@$digest|g" "$file"
 	done
+done
+
+# Then what's written without a digest.
+matching "$tag|$literal" | while read -r file; do
+	sed -i -E "s/$tag/golang:$latest/g; s/(go-version: *[\"']?)${minor//./\\.}\\.[0-9]+/\\1$latest/g" "$file"
 done
 
 echo "$latest"
