@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/alrayyes/scaffold-go-api/compare/v0.6.1...v0.6.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **ci:** move every golang pin of the minor in the go bump ([#167](https://github.com/alrayyes/scaffold-go-api/issues/167)) ([34c5e6b](https://github.com/alrayyes/scaffold-go-api/commit/34c5e6b6e57765d51b66dbf52f2d7c14f6fb0f60))
+
 ## [0.6.1](https://github.com/alrayyes/scaffold-go-api/compare/v0.6.0...v0.6.1) (2026-12-25)
 
 
