@@ -43,7 +43,16 @@ go build ./cmd/scaffold-go-api
 ./scaffold-go-api
 ```
 
-Listens on `:8080` by default; set `ADDR` to change it.
+With no command it serves, the same as `./scaffold-go-api serve`. `--help`
+lists the commands and `--version` prints the build's version.
+
+| Setting | Flag     | Variable | Default |
+| ------- | -------- | -------- | ------- |
+| Address | `--addr` | `ADDR`   | `:8080` |
+
+A flag wins over its variable. A value the server can't listen on stops it at
+startup, with an error that names the variable. `internal/config` declares every
+variable: add a new setting there.
 
 ```sh
 curl localhost:8080/healthz
