@@ -4,9 +4,7 @@ package server
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"log/slog"
 	"net"
 	"net/http"
 	"time"
@@ -22,24 +20,29 @@ func Listen(addr string) (net.Listener, error) {
 	return ln, nil
 }
 
-// Serve answers requests on ln until ctx ends, giving shutdown up to drain.
+// Serve answers requests on ln until ctx ends, then waits up to drain for the
+// ones in flight. It returns an error when they outlast it.
 func Serve(ctx context.Context, ln net.Listener, handler http.Handler, drain time.Duration) error {
 	srv := &http.Server{
 		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	go func() {
-		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), drain)
-		defer cancel()
-		if err := srv.Shutdown(shutdownCtx); err != nil {
-			slog.Error("shutdown", "error", err)
-		}
-	}()
+	// srv.Serve returns as soon as Shutdown starts, so its result can't end
+	// this function once ctx has ended.
+	failed := make(chan error, 1)
+	go func() { failed <- srv.Serve(ln) }()
 
-	if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
+	select {
+	case err := <-failed:
+		return fmt.Errorf("serve: %w", err)
+	case <-ctx.Done():
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), drain)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		return fmt.Errorf("shutdown: requests still in flight after %s: %w", drain, err)
 	}
 	return nil
 }
