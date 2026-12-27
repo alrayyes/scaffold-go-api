@@ -24,8 +24,11 @@ func Listen(addr string) (net.Listener, error) {
 // ones in flight. It returns an error when they outlast it.
 func Serve(ctx context.Context, ln net.Listener, handler http.Handler, drain time.Duration) error {
 	srv := &http.Server{
-		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
+		Handler: handler,
+		// Keep this below drain. Shutdown leaves a connection with no request
+		// on it alone for about 5 seconds, so only this timeout closes it in
+		// time for a clean stop.
+		ReadHeaderTimeout: 3 * time.Second,
 	}
 
 	// srv.Serve returns as soon as Shutdown starts, so its result can't end

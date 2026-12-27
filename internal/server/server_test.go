@@ -2,6 +2,7 @@ package server_test
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"testing"
 	"time"
@@ -109,6 +110,30 @@ func TestServeDrains(t *testing.T) {
 		close(release)
 
 		assert.Equal(t, http.StatusNoContent, <-status)
+		assert.NoError(t, <-done)
+	})
+
+	// A preconnect or a TCP probe: a connection with no request on it.
+	t.Run("stops cleanly with a silent connection open", func(t *testing.T) {
+		t.Parallel()
+		ln, err := server.Listen("127.0.0.1:0")
+		require.NoError(t, err)
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		done := make(chan error, 1)
+		go func() { done <- server.Serve(ctx, ln, http.NotFoundHandler(), 5*time.Second) }()
+
+		silent, err := net.Dial("tcp", ln.Addr().String())
+		require.NoError(t, err)
+		defer func() { _ = silent.Close() }()
+		// Connections are accepted in order, so once this one is answered the
+		// silent one is the server's too.
+		res, err := http.Get("http://" + ln.Addr().String())
+		require.NoError(t, err)
+		require.NoError(t, res.Body.Close())
+
+		cancel()
+
 		assert.NoError(t, <-done)
 	})
 
