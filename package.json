@@ -11,6 +11,9 @@
     "lefthook": "2.3.3",
     "markdownlint-cli2": "0.24.2"
   },
+  "overrides": {
+    "katex": "0.18.2"
+  },
   "trustedDependencies": [
     "lefthook"
   ],
