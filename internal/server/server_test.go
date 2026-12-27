@@ -36,3 +36,24 @@ func TestServe(t *testing.T) {
 		t.Fatal("serve did not stop")
 	}
 }
+
+func TestListenNamesTheVariable(t *testing.T) {
+	t.Parallel()
+
+	busy, err := server.Listen("127.0.0.1:0")
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, busy.Close()) })
+
+	for name, addr := range map[string]string{
+		"a port in use":            busy.Addr().String(),
+		"an unresolvable host":     "foo.invalid:8080",
+		"an impossible IP address": "256.256.256.256:80",
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			_, err := server.Listen(addr)
+
+			assert.ErrorContains(t, err, "ADDR")
+		})
+	}
+}

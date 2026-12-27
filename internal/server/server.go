@@ -5,15 +5,21 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
 	"time"
 )
 
-// Listen opens the address the server serves on.
+// Listen opens the address the server serves on. A failure names the variable
+// that sets it.
 func Listen(addr string) (net.Listener, error) {
-	return net.Listen("tcp", addr)
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return nil, fmt.Errorf("listen on ADDR (or --addr) %q: %w", addr, err)
+	}
+	return ln, nil
 }
 
 // Serve answers requests on ln until ctx ends, giving shutdown up to drain.
