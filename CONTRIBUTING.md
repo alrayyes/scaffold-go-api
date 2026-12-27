@@ -70,11 +70,11 @@ JVM. CI checks every document.
 
 ## How it fits together
 
-`internal/api` holds the handler, `internal/cli` the cobra commands and
-`internal/config` the settings, read with viper. `cmd/scaffold-go-api/main.go`
-is the composition root that wires them up and starts the server — per
-`go.md`'s "a server keeps everything in `internal/` and its commands in
-`cmd/`", since there's nothing here worth exporting. No finer `internal/domain`/
+`internal/api` holds the handler, `internal/server` listens and serves,
+`internal/cli` holds the cobra commands and `internal/config` the settings, read
+with viper. `cmd/scaffold-go-api/main.go` is the composition root that wires
+them up — per `go.md`'s "a server keeps everything in `internal/` and its
+commands in `cmd/`", since there's nothing here worth exporting. No finer `internal/domain`/
 `internal/adapter` split on top of that: that shape earns its keep the day a
 second resource needs it, not on day one of a template nobody's used yet.
 

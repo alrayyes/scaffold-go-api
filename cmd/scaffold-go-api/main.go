@@ -1,14 +1,12 @@
 // Command scaffold-go-api is the composition root for the scaffold's example
 // service: it wires the in-memory widget store to the handlers and hands
-// the server to the command line. A project stamped from this template replaces the store with
-// a real one and grows internal/api from there — see CLAUDE.md.
+// the server to the command line. A project stamped from this template replaces
+// the store with a real one and grows internal/api from there — see CLAUDE.md.
 package main
 
 import (
 	"context"
-	"errors"
 	"log/slog"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -17,6 +15,7 @@ import (
 	scaffoldgoapi "github.com/alrayyes/scaffold-go-api/internal/api"
 	"github.com/alrayyes/scaffold-go-api/internal/cli"
 	"github.com/alrayyes/scaffold-go-api/internal/config"
+	"github.com/alrayyes/scaffold-go-api/internal/server"
 )
 
 // version is stamped in at build time by goreleaser, from the tag. "dev" is
@@ -40,24 +39,10 @@ func serve(ctx context.Context, cfg config.Config) error {
 		"hammer": {ID: "hammer", Name: "Claw hammer"},
 	}
 
-	srv := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           scaffoldgoapi.NewMux(widgets),
-		ReadHeaderTimeout: 5 * time.Second,
-	}
-
-	go func() {
-		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-		defer cancel()
-		if err := srv.Shutdown(shutdownCtx); err != nil {
-			slog.Error("shutdown", "error", err)
-		}
-	}()
-
-	slog.Info("starting", "version", version, "addr", cfg.Addr)
-	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	ln, err := server.Listen(cfg.Addr)
+	if err != nil {
 		return err
 	}
-	return nil
+	slog.Info("starting", "version", version, "addr", cfg.Addr)
+	return server.Serve(ctx, ln, scaffoldgoapi.NewMux(widgets), 5*time.Second)
 }
