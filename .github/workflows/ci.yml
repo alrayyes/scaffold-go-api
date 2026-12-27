@@ -55,6 +55,13 @@ jobs:
         run: ./scripts/test-coverage-report.sh && shellcheck scripts/test-coverage-report.sh
       - name: Check the secret scan reads a pull request's commits
         run: ./scripts/test-secret-scan.sh && shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
+      # The hook test pushes through the real lefthook.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Check the pre-push secret scan runs on every push
+        run: ./scripts/test-secret-scan-hook.sh && shellcheck scripts/test-secret-scan-hook.sh
 
   test:
     runs-on: ubuntu-24.04
