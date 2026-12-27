@@ -136,10 +136,12 @@ gh api -X POST repos/<owner>/<repo>/actions/policies --input - <<'JSON'
 JSON
 ```
 
-`allowed_events` is an allow-list, so any event left out stops firing. Trim or
-extend the example to match the `on:` of the repository's own workflows. Changing
-an existing policy through the API (`PUT`) returned 404 for the owner's token, so
-edit it in the UI under Settings > Actions > Policies. See the
+`allowed_events` is an allow-list, so any event left out stops firing: without
+`schedule`, the daily `advisory-scan` and `go-version` runs never start. Trim or
+extend the example to match the `on:` of the repository's own workflows. To
+change an existing policy, find its id with
+`gh api repos/<owner>/<repo>/actions/policies`, then send the whole policy to
+`gh api -X PUT repos/<owner>/<repo>/actions/policies/<id> --input -`. See the
 [GitHub docs](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target).
 
 ## Licence
