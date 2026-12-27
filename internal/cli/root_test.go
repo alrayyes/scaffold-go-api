@@ -82,6 +82,21 @@ func TestCommandLine(t *testing.T) {
 		assert.Nil(t, started)
 	})
 
+	t.Run("the caller's context reaches the server", func(t *testing.T) {
+		t.Setenv("ADDR", "")
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		var got error
+		cmd := cli.New("dev", func(ctx context.Context, _ config.Config) error {
+			got = ctx.Err()
+			return nil
+		})
+		cmd.SetArgs([]string{})
+
+		require.NoError(t, cmd.ExecuteContext(ctx))
+		assert.ErrorIs(t, got, context.Canceled)
+	})
+
 	t.Run("an unknown command fails and nothing starts", func(t *testing.T) {
 		started, _, err := run(t, "sevre")
 
