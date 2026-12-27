@@ -28,7 +28,7 @@ func main() {
 	defer stop()
 
 	if err := cli.New(version, serve).ExecuteContext(ctx); err != nil {
-		slog.Error("server stopped", "error", err)
+		slog.Error("command failed", "error", err)
 		stop()
 		os.Exit(1)
 	}
