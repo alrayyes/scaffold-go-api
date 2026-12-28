@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/alrayyes/scaffold-go-api/compare/v0.7.0...v0.7.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* wait for in-flight requests on shutdown ([#179](https://github.com/alrayyes/scaffold-go-api/issues/179)) ([9ddbe98](https://github.com/alrayyes/scaffold-go-api/commit/9ddbe98e00e69ec990f8248940a2a74c59b849e6))
+
 ## [0.7.0](https://github.com/alrayyes/scaffold-go-api/compare/v0.6.3...v0.7.0) (2026-12-28)
 
 
