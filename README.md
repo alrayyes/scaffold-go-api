@@ -54,6 +54,10 @@ A flag wins over its variable. A value the server can't listen on stops it at
 startup, with an error that names the variable. `internal/config` declares every
 variable: add a new setting there.
 
+On SIGINT or SIGTERM it stops taking connections and waits up to 5 seconds for
+the requests in flight. It exits 0 when they finish, and non-zero, saying why,
+when one outlasts that.
+
 ```sh
 curl localhost:8080/healthz
 curl localhost:8080/widgets/hammer
