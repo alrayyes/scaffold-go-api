@@ -53,6 +53,8 @@ jobs:
         run: ./scripts/test-pages-artifact.sh && shellcheck scripts/test-pages-artifact.sh
       - name: Check the coverage page is ReportGenerator's
         run: ./scripts/test-coverage-report.sh && shellcheck scripts/test-coverage-report.sh
+      - name: Check the race run collects no coverage
+        run: ./scripts/test-race-step.sh && shellcheck scripts/test-race-step.sh
       - name: Check the secret scan reads a pull request's commits
         run: ./scripts/test-secret-scan.sh && shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
       # The hook test pushes through the real lefthook.
@@ -71,11 +73,10 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: go test
-        # -coverpkg=./..., not the default: without it, coverage only counts
-        # each package's own tests, and a thin handler package under-reports
-        # since the logic it calls lives elsewhere.
-        #
+      # Two runs on purpose: atomic coverage counters look like synchronisation
+      # to the race detector, so a -race run that collects coverage misses
+      # races. scripts/test-race-step.sh keeps them apart.
+      - name: go test -race
         # gotestsum instead of a bare `go test`, pinned exactly: same human
         # output as before, plus a JUnit report Codecov's Test Analytics
         # reads for failure/flake history.
@@ -85,7 +86,14 @@ jobs:
         # both by hand.
         run: |
           go run gotest.tools/gotestsum@v1.13.0 --junitfile junit.xml -- \
-            -race -covermode=atomic -coverprofile=coverage.out -coverpkg=./... ./...
+            -race ./...
+      # Runs even after a failed race run, so Codecov still gets a profile.
+      - name: go test (coverage)
+        if: ${{ !cancelled() }}
+        # -coverpkg=./..., not the default: without it, coverage only counts
+        # each package's own tests, and a thin handler package under-reports
+        # since the logic it calls lives elsewhere.
+        run: go test -coverprofile=coverage.out -coverpkg=./... ./...
       # The report assembly in the `reports` job reads these two files.
       - name: Upload test output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
