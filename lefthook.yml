@@ -89,8 +89,14 @@ pre-push:
   jobs:
     # Whole history: a small repo scans it in a moment, so the hook and CI scan
     # the same thing and there is no range to get wrong (rules/secrets.md).
+    # lefthook skips a job when a push's files net to nothing (a file added and
+    # removed again, a deletion-only push) unless it has `files:` and `run` uses
+    # `{files}`. `true` swallows the name: gitleaks takes no file list.
     - name: gitleaks
-      run: ./scripts/hook-tool.sh gitleaks git --redact --no-banner --log-opts="--full-history --all --diff-merges=remerge"
+      files: echo lefthook.yml
+      run: >-
+        true {files} &&
+        ./scripts/hook-tool.sh gitleaks git --redact --no-banner --log-opts="--full-history --all --diff-merges=remerge"
 
     - name: test
       run: scripts/go-docker.sh go test ./...
@@ -155,6 +161,9 @@ pre-push:
 
     - name: secret-scan-test
       run: ./scripts/test-secret-scan.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
+
+    - name: secret-scan-hook-test
+      run: ./scripts/test-secret-scan-hook.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan-hook.sh
 
     # The report script's own cases. The report itself runs in CI only.
     - name: deadcode-test

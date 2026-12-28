@@ -4,12 +4,12 @@
   "description": "Not a JavaScript project. This exists so commitlint can resolve the shared config it extends, which bunx alone cannot do, and so Biome, markdownlint and Redocly are pinned like everything else.",
   "packageManager": "bun@1.4.0",
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "@redocly/cli": "2.95.1",
+    "@redocly/cli": "2.99.0",
     "lefthook": "2.3.3",
-    "markdownlint-cli2": "0.24.2"
+    "markdownlint-cli2": "0.25.0"
   },
   "overrides": {
     "katex": "0.18.2"
