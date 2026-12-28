@@ -78,6 +78,14 @@ commands in `cmd/`", since there's nothing here worth exporting. No finer `inter
 `internal/adapter` split on top of that: that shape earns its keep the day a
 second resource needs it, not on day one of a template nobody's used yet.
 
+## The `katex` override
+
+`package.json` overrides `katex` to 0.18.2. `markdownlint-cli2` brings it in
+through `micromark-extension-math`, which asks for `^0.16.0`, and every 0.16
+release has the advisory
+[GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7). Drop
+the override once that package accepts a fixed `katex`.
+
 ## Dead code
 
 The `unused` linter skips exported names, so an exported function that only a
