@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.3](https://github.com/alrayyes/scaffold-go-api/compare/v0.6.2...v0.6.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ci:** scan for secrets on every push ([#175](https://github.com/alrayyes/scaffold-go-api/issues/175)) ([efffb3c](https://github.com/alrayyes/scaffold-go-api/commit/efffb3c2c86ccc2bdeb43b48bcdf0343b8866666))
+
 ## [0.6.2](https://github.com/alrayyes/scaffold-go-api/compare/v0.6.1...v0.6.2) (2026-12-25)
 
 
