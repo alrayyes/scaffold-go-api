@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/alrayyes/scaffold-go-api/compare/v0.6.3...v0.7.0) (2026-12-28)
+
+
+### Features
+
+* read commands and settings with cobra ([#177](https://github.com/alrayyes/scaffold-go-api/issues/177)) ([1af92eb](https://github.com/alrayyes/scaffold-go-api/commit/1af92eb135a852731e3d0d0ff4d1dcbc26888387))
+
 ## [0.6.3](https://github.com/alrayyes/scaffold-go-api/compare/v0.6.2...v0.6.3) (2026-12-28)
 
 
