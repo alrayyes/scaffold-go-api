@@ -63,6 +63,11 @@ bun run lint:prose         # vale
 bun run lint:mechanics     # ltex-cli-plus: grammar and spelling, every document
 ```
 
+CI's `test` job runs the tests twice: once with `-race`, once for coverage.
+They're apart on purpose. Atomic coverage counters look like synchronisation to
+the [race detector](https://go.dev/doc/articles/race_detector), so one run doing
+both misses real races.
+
 The pre-push hook runs these over the whole tree, except grammar and spelling:
 that checks only the Markdown in your push, and all of it when `.ltex.json` or
 `scripts/lint-mechanics.sh` changed, so a push with no prose never starts the
